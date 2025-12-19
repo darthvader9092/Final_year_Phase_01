@@ -5,7 +5,3 @@ services:
     runtime: static
     buildCommand: npm install && npm run build
     publishPath: dist
-    envVars:
-      - key: API_KEY
-        sync: false
-        placeholder: "Enter your Gemini API Key"

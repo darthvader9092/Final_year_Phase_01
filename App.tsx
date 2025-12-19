@@ -1,6 +1,5 @@
 
 import React, { useState, useEffect } from 'react';
-import { GoogleGenAI } from "@google/genai";
 import { Blockchain } from './blockchain';
 import { RLEngine } from './rl-engine';
 import { initializeUsers, updateUserSimulations } from './simulation';
@@ -23,7 +22,7 @@ const App: React.FC = () => {
   const [priceHistory, setPriceHistory] = useState<{time: string, price: number}[]>([]);
   const [isMining, setIsMining] = useState(false);
   const [showMiningModal, setShowMiningModal] = useState(false);
-  const [aiInsight, setAiInsight] = useState<string>("Initializing Neural Advisor...");
+  const [aiInsight, setAiInsight] = useState<string>("Initializing Grid Logic...");
 
   useEffect(() => {
     const initial = initializeUsers(50);
@@ -52,36 +51,31 @@ const App: React.FC = () => {
     }
   }, [users, rlEngine]);
 
-  // Gemini AI Insight Generator
+  // Local Heuristic Insight Generator (Replacing Gemini)
   useEffect(() => {
-    const fetchAiInsight = async () => {
-      if (proposals.length === 0) return;
-      
-      try {
-        const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
-        const avgScore = proposals.reduce((s, p) => s + p.score, 0) / proposals.length;
-        const prompt = `As a P2P Grid Strategist, analyze this snapshot: 
-          Trades: ${proposals.length}, 
-          Avg Match Score: ${(avgScore * 10).toFixed(1)}/10, 
-          Top Unit Price: ₹${(Math.max(...proposals.map(p => p.pricePerUnit)) / 100).toFixed(2)}. 
-          Provide a 1-sentence market outlook focusing on prosumer behavior and grid constraints. Keep it highly professional and technical.`;
-
-        const response = await ai.models.generateContent({
-          model: 'gemini-3-flash-preview',
-          contents: prompt,
-        });
-        
-        if (response.text) {
-          setAiInsight(response.text.trim());
-        }
-      } catch (err) {
-        setAiInsight("AI Neutral: Grid stability maintained within standard deviation. Neural link pending valid API Key.");
+    const generateHeuristicInsight = () => {
+      if (proposals.length === 0) {
+        setAiInsight("Equilibrium state detected. Monitoring sub-station latency...");
+        return;
       }
+
+      const avgScore = proposals.reduce((s, p) => s + p.score, 0) / proposals.length;
+      const maxPrice = Math.max(...proposals.map(p => p.pricePerUnit)) / 100;
+      
+      const insights = [
+        `Market volatility stabilized with a joint utility efficiency of ${(avgScore * 100).toFixed(1)}%.`,
+        `Detection of prosumer surplus at peak nodes. Recommend increasing secondary ledger throughput.`,
+        `Regional supply-demand delta narrowing. Grid price floor maintained at ₹${maxPrice.toFixed(2)}.`,
+        `Neural weights (wp/wq) indicate consumer preference shift towards carbon-neutral prosumers.`,
+        `Blockchain consensus latency optimal. Decentralized matching engine processing ${proposals.length} concurrent packets.`
+      ];
+      
+      setAiInsight(insights[Math.floor(Math.random() * insights.length)]);
     };
 
-    const aiInterval = setInterval(fetchAiInsight, 20000);
-    fetchAiInsight();
-    return () => clearInterval(aiInterval);
+    const insightInterval = setInterval(generateHeuristicInsight, 15000);
+    generateHeuristicInsight();
+    return () => clearInterval(insightInterval);
   }, [proposals.length]);
 
   const handleLogin = (e: React.FormEvent) => {
